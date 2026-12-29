@@ -12,6 +12,16 @@ Scrap2.NUM_BAGS = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS
 Scrap2.ON_RETAIL = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 Scrap2.ON_FOREVER = WOW_PROJECT_ID == 18
 Scrap2.CUSTOM_TAG_START = 1000
+Scrap2.Enum = {
+	None = 0,
+	Merchant = 5,
+	Disenchant = 10,
+	Auctions = 15,
+	Mail = 20,
+	Bank = 25,
+	Warband = 30,
+	Guild = 35
+}
 
 
 --[[ Startup ]]--
@@ -55,7 +65,7 @@ end
 
 function Scrap2:SetTag(id, tag)
 	self.List[id] = tag
-	self:Print('LOOT', L.TagItem:format(self:GetItemName(id, 14), self:GetTagName(tag, 14)))
+	self:Print('LOOT', L.TagItem:format(self:GetItemName(id, 12), self:GetTagName(tag, 12)))
 	self:SendSignal('LIST_CHANGED')
 end
 
@@ -118,7 +128,7 @@ function Scrap2:UseItems(tag, stats)
 end
 
 function Scrap2:PrintDifference(tag, before)
-	local markup = format('|cffffffff%s|r', self:GetTagName(tag.id, 14, true))
+	local markup = format('|cffffffff%s|r', self:GetTagName(tag.id, 12, true))
 	local after = Scrap2:PreviewItems(tag.id)
 	local stacks = before.stacks - after.stacks
 	if stacks > 0 then

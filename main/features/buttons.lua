@@ -115,11 +115,11 @@ function Buttons:Setup(button, tag, refresh)
 	button:SetScript('OnReceiveDrag', self.OnReceiveDrag)
 	button:RegisterForClicks('anyUp')
 
-	tinsert(GetOrCreateTableEntry(self, 'buttons'), button)
+	GetOrCreateTableEntry(self, 'buttons')[button] = true
 end
 
 function Buttons:UpdateAll()
-	for _, button in pairs(self.buttons) do
+	for button in pairs(self.buttons) do
 		if button:IsVisible() then
 			button.Update()
 
@@ -151,19 +151,17 @@ function Buttons:OnEnter()
 	tip:SetOwner(self, 'ANCHOR_RIGHT')
 	tip:SetText(tag.id == 5 and L.SellJunk or GUILDCONTROL_DEPOSIT_ITEMS)
 
-	if held == 'item' or stats.stacks > 0 then
-		if held == 'item' then
-			local result = Scrap2:GetTag(id) ~= tag.id and Scrap2:GetTagName(tag.id, 14) or NONE
-			tip:SetText(format(L.TagItem, Scrap2:GetItemName(id, 14), result))
-		else
-			for i, count in pairs(stats.qualities) do
-				local r,g,b = ITEM_QUALITY_COLORS[i].color:GetRGB()
-				tip:AddDoubleLine(_G['ITEM_QUALITY' .. i .. '_DESC'], FormatLargeNumber(count), r,g,b, r,g,b)
-			end
+	if held == 'item' then
+		local result = Scrap2:GetTag(id) ~= tag.id and Scrap2:GetTagName(tag.id, 14) or NONE
+		tip:SetText(format(L.TagItem, Scrap2:GetItemName(id, 14), result))
+	elseif stats.stacks > 0 then
+		for i, count in pairs(stats.qualities) do
+			local r,g,b = ITEM_QUALITY_COLORS[i].color:GetRGB()
+			tip:AddDoubleLine(_G['ITEM_QUALITY' .. i .. '_DESC'], FormatLargeNumber(count), r,g,b, r,g,b)
+		end
 
-			if tag.id == 5 and stats.price > 0 then
-				tip:AddLine(GetMoneyString(stats.price, true), 1,1,1)
-			end
+		if tag.id == 5 and stats.price > 0 then
+			tip:AddLine(GetMoneyString(stats.price, true), 1,1,1)
 		end
 	else
 		tip:AddLine('|A:NPE_RightClick:14:14|a ' .. OPTIONS, 1,1,1)

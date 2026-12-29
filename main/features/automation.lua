@@ -97,14 +97,20 @@ function Automation:Destroy(item)
 		ClearCursor()
 		C.Container.PickupContainerItem(item.location:GetBagAndSlot())
 		DeleteCursorItem()
+
+		if not CursorHasItem() then
+			local count = (item.stackCount or 1) > 1 and format(' x%d', item.stackCount) or ''
+			local icon = item.iconFileID and format('|T%s:12:12|t ', item.iconFileID) or ''
+			Scrap2:Print('LOOT', L.Destroyed:format(icon .. item.hyperlink .. count))
+		end
 	end
 end
 
 function Automation:FindCheapest(tag)
 	local cheapest
 	for item, location in Scrap2:IterateInventory(tag) do
-		local value = (select(11, C.Item.GetItemInfo(item.hyperlink or item.itemID)) or 0) * (item.stackCount or 1)
-		if item.hyperlink and (not cheapest or value < cheapest.value) then
+		local value = (select(11, C.Item.GetItemInfo(item.hyperlink or item.itemID)) or math.huge) * (item.stackCount or 1)
+		if item.hyperlink and value < (cheapest and cheapest.value or math.huge) then
 			cheapest = item
 			cheapest.location, cheapest.value = location, value
 		end
